@@ -1,0 +1,56 @@
+# @PersonAPI_HostAddress = http://localhost:5073
+
+@host = http://localhost:5073
+
+### En enkel tekst fra C#
+GET {{host}}/hei
+
+### Hent alle personene
+GET {{host}}/personer
+
+### Hent én person
+GET {{host}}/personer/1
+
+### En person som ikke finnes: 404
+GET {{host}}/personer/99
+
+### Legg til en person: POST gir 204 No Content
+POST {{host}}/personer
+Content-Type: application/json
+
+{
+  "firstName": "Ada",
+  "lastName": "Lovelace"
+}
+
+### Mangler etternavn: 400 Bad Request
+POST {{host}}/personer
+Content-Type: application/json
+
+{
+  "firstName": "Ada",
+  "lastName": ""
+}
+
+### Hent alle på nytt etter POST
+GET {{host}}/personer
+
+### Erstatt hele personen: PUT gir 204
+PUT {{host}}/personer/1
+Content-Type: application/json
+
+{
+  "firstName": "Per",
+  "lastName": "Berg"
+}
+
+### Endre bare etternavnet: PATCH gir 204
+PATCH {{host}}/personer/1
+Content-Type: application/json
+
+{
+  "lastName": "Dahl"
+}
+
+### Slett en person: 204 første gang, 404 andre gang
+DELETE {{host}}/personer/3
