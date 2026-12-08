@@ -19,6 +19,12 @@ function apiPost(path, data) {
     });
 }
 
+function apiDelete(path) {
+    return callApi(path, {
+        method: 'DELETE',
+    })
+}
+
 // Domene-spesifikke API-funksjoner. De kjenner IKKE frontends model.
 function getPeople() {
     return apiGet('/personer');
@@ -26,4 +32,8 @@ function getPeople() {
 
 function addPerson(person) {
     return apiPost('/personer', person);
+}
+
+function deletePerson(id) {
+    return apiDelete('/personer/' + id);
 }

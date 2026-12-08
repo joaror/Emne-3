@@ -30,7 +30,7 @@
 <body>
     <h1>Personer</h1>
     <div id="app"></div>
-
+    <script src="api.js"></script> 
     <script>
         // MODEL: Dataene ligger lokalt i nettleseren, som i emne 2.
         const model = {
@@ -43,7 +43,7 @@
             document.getElementById('app').innerHTML = `
                 <p>Antall personer: ${model.people.length}</p>
                 <ul>${model.people.map(person =>
-                    `<li>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</li>`
+                    `<li>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}<button onclick="removePerson(${person.id})">Delete me</button> </li>`
                 ).join('')}</ul>
                 <form onsubmit="savePerson(event)">
                     <input placeholder="Fornavn" id="firstName" >
@@ -62,18 +62,30 @@
 
         // CONTROLLER: Legg til en person i den lokale modellen.
         async function savePerson(event) {
+            model.message = '';
             event.preventDefault();
             const person = {
                 firstName: document.getElementById('firstName').value.trim(),
                 lastName: document.getElementById('lastName').value.trim()
             };
-            await fetch('/personer', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(person)
-            });
-            await refreshPeople(); // Hent serverens versjon av lista
+            try {
+                await addPerson(person);
+                await refreshPeople(); // Hent serverens versjon av lista
+            } catch (error) { 
+                model.message = error.message;
+                updateView();
+            }
+        }
 
+        async function removePerson(id) { 
+            model.message = '';
+            try {
+                await deletePerson(id);
+                await refreshPeople();
+            } catch (error) { 
+                model.message = error.message;
+                await refreshPeople();
+            }
         }
 
         async function refreshPeople() {
@@ -82,8 +94,6 @@
             updateView();
         }
 
-
-        // updateView();
         refreshPeople();
     </script>
 </body>
