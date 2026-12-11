@@ -9,8 +9,10 @@ namespace GameOfLife
             Console.CursorVisible = false;
             var width = Console.WindowWidth;
             var height = Console.WindowHeight;
-            int[,] ints = new int[height, width];
-            int[,] cytoFarmEvo = InitCytoGen(ints);
+
+            GameBoard GameOfLifeGrid = new GameBoard(height, width);
+            int[,] cytoFarmEvo = GameOfLifeGrid.SparkOfLife();
+
             while (true)
             {
                 cytoFarmEvo = EvoCytoGen(cytoFarmEvo);
@@ -18,30 +20,6 @@ namespace GameOfLife
                 Thread.Sleep(125);
                 Console.Clear();
             }
-        }
-
-        static int[,] InitCytoGen(int[,] cytoFarm)
-        {
-            int[,] initCytoFarm = new int[cytoFarm.GetLength(0), cytoFarm.GetLength(1)];
-            for (int row = 0; row < cytoFarm.GetLength(0) - 1; row++)
-            {
-                for (int col = 0; col < cytoFarm.GetLength(1) - 1; col++)
-                {
-                    if (row == 0 || row == cytoFarm.GetLength(0) - 1)
-                    {
-                        initCytoFarm[row, col] = 0;
-                    }
-                    else if (col == 0 || col == cytoFarm.GetLength(1) - 1)
-                    {
-                        initCytoFarm[row, col] = 0;
-                    }
-                    else
-                    {
-                        initCytoFarm[row, col] = GetRandomInt(0, 2);
-                    }
-                }
-            }
-            return initCytoFarm;
         }
 
         static int[,] EvoCytoGen(int[,] cytoFarm)
@@ -64,23 +42,11 @@ namespace GameOfLife
             int neighbours = SniffNeighbours(cytoFarm, row, col);
             if (resident == 1 && neighbours > 1)
             {
-                if (neighbours < 4)
-                {
-                    return 1;
-                }
-                else
-                {
-                    return 0;
-                }
-            }
-            else if (resident == 0 && neighbours == 3)
-            {
-                return 1;
-            }
-            else
-            {
+                if (neighbours < 4) return 1;
                 return 0;
             }
+            else if (resident == 0 && neighbours == 3) return 1;
+            return 0;
         }
 
         public static int SniffNeighbours(int[,] cytoFarm, int row, int col)
@@ -109,7 +75,7 @@ namespace GameOfLife
                 {
                     if (cytoFarm[row, col] == 1)
                     {
-                        stringOfCytos.Append('#');
+                        stringOfCytos.Append('o');
                     }
                     else
                     {
@@ -119,14 +85,12 @@ namespace GameOfLife
                 Console.WriteLine(stringOfCytos);
             }
         }
-
-        public static int GetRandomInt(int lower, int upper)
-        {
-            var random = new Random();
-            return random.Next(lower, upper);
-        }
     }
 }
+
+
+
+
 
 //Any live cell with fewer than two live neighbours dies, as if by underpopulation.
 //Any live cell with two or three live neighbours lives on to the next generation.
