@@ -28,23 +28,22 @@
     </style>
 </head>
 <body>
+    <script src="api.js"></script> 
     <h1>Personer</h1>
     <div id="app"></div>
-    <script src="api.js"></script> 
     <script>
         // MODEL: Dataene ligger lokalt i nettleseren, som i emne 2.
         const model = {
             people: [],
-            message: ''
+            message: '',
+            editingId: null
         };
 
         // VIEW: Vis model.
         function updateView() {
             document.getElementById('app').innerHTML = `
                 <p>Antall personer: ${model.people.length}</p>
-                <ul>${model.people.map(person =>
-                    `<li>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}<button onclick="removePerson(${person.id})">Delete me</button> </li>`
-                ).join('')}</ul>
+                <ul>${addPersonHtml()}</ul>
                 <form onsubmit="savePerson(event)">
                     <input placeholder="Fornavn" id="firstName" >
                     <input placeholder="Etternavn" id="lastName" >
@@ -72,10 +71,64 @@
                 await addPerson(person);
                 await refreshPeople(); // Hent serverens versjon av lista
             } catch (error) { 
+                model.message = "!";
+                updateView();
+            }
+        }
+
+        function addPersonHtml() {
+            return model.people.map(person => {
+                if (model.editingId === person.id) {
+                    return `
+                        <li>
+                            <form onsubmit="saveEdit(event, ${person.id})">
+                                <input id="editFirstName" value="${escapeHtml(person.firstName)}" placeholder="Fornavn">
+                                <input id="editLastName" value="${escapeHtml(person.lastName)}" placeholder="Etternavn">
+                                <button type="submit">Lagre</button>
+                                <button type="button" onclick="cancelEdit()">Avbryt</button>
+                            </form>
+                        </li>`;
+                }
+
+                return `<li>
+                    ${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}
+                    <button type="button" onclick="startEdit(${person.id})">Endre</button>
+                    <button type="button" onclick="removePerson(${person.id})">Slett</button>
+                </li>`;
+            }).join('');
+        }
+
+        function startEdit(id) {
+            model.editingId = id;
+            model.message = '';
+            updateView();
+            document.getElementById('editFirstName').focus();
+        }
+
+        function cancelEdit() {
+            model.editingId = null;
+            model.message = '';
+            updateView();
+        }
+
+        async function saveEdit(event, id) {
+            event.preventDefault();
+            const person = {
+                FirstName: document.getElementById('editFirstName').value.trim(),
+                LastName: document.getElementById('editLastName').value.trim()
+            };
+
+            model.message = '';
+            try {
+                await updatePerson(id, person);
+                model.editingId = null;
+                await refreshPeople();
+            } catch (error) {
                 model.message = error.message;
                 updateView();
             }
         }
+
 
         async function removePerson(id) { 
             model.message = '';
@@ -83,14 +136,22 @@
                 await deletePerson(id);
                 await refreshPeople();
             } catch (error) { 
-                model.message = error.message;
+                model.message = "!";
                 await refreshPeople();
             }
         }
 
         async function refreshPeople() {
-            const response = await fetch('/personer'); // GET
-            model.people = await response.json();
+            // const response = await fetch('/personer'); // GET
+            // model.message 
+            try {
+                model.people = await getPeople();
+
+                // const response = await getPeople(); // GET
+
+            } catch (error) { 
+                model.message = error.message;
+            }
             updateView();
         }
 

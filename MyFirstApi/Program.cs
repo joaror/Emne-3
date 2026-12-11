@@ -14,8 +14,8 @@ app.MapGet("/hei", () => "Hei fra C#");
 // Denne listen lever så lenge API-et kjører.
 var people = new List<Person>
 {
-    new Person { Id = 1, FirstName = "Per", LastName = "Hansen" },
-    new Person { Id = 2, FirstName = "Pål", LastName = "Olsen" }
+    new () { Id = 1, FirstName = "Per", LastName = "Hansen" },
+    new () { Id = 2, FirstName = "Pål", LastName = "Olsen" },
 };
 
 // Neste ledige ID. Brukes aldri på nytt, selv etter DELETE.

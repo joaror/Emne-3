@@ -25,6 +25,14 @@ function apiDelete(path) {
     })
 }
 
+function apiPatch(path, data) {
+    return callApi(path, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+}
+
 // Domene-spesifikke API-funksjoner. De kjenner IKKE frontends model.
 function getPeople() {
     return apiGet('/personer');
@@ -36,4 +44,8 @@ function addPerson(person) {
 
 function deletePerson(id) {
     return apiDelete('/personer/' + id);
+}
+
+function updatePerson(id, person) {
+    return apiPatch('/personer/' + id, person);
 }
