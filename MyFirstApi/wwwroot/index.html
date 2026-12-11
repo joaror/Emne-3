@@ -1,0 +1,100 @@
+﻿<!doctype html>
+<html lang="nb">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Person-API – MVC fra emne 2</title>
+    <style>
+        body {
+            font: 1.1rem system-ui;
+            max-width: 40rem;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        input, button {
+            font: inherit;
+            padding: .4rem;
+            margin: .3rem;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        li {
+            margin: .4rem 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Personer</h1>
+    <div id="app"></div>
+    <script src="api.js"></script> 
+    <script>
+        // MODEL: Dataene ligger lokalt i nettleseren, som i emne 2.
+        const model = {
+            people: [],
+            message: ''
+        };
+
+        // VIEW: Vis model.
+        function updateView() {
+            document.getElementById('app').innerHTML = `
+                <p>Antall personer: ${model.people.length}</p>
+                <ul>${model.people.map(person =>
+                    `<li>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}<button onclick="removePerson(${person.id})">Delete me</button> </li>`
+                ).join('')}</ul>
+                <form onsubmit="savePerson(event)">
+                    <input placeholder="Fornavn" id="firstName" >
+                    <input placeholder="Etternavn" id="lastName" >
+                    <button>Legg til</button>
+                </form>
+                <p role="status">${escapeHtml(model.message)}</p>
+            `;
+        }
+
+        function escapeHtml(text) {
+            return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        // CONTROLLER: Legg til en person i den lokale modellen.
+        async function savePerson(event) {
+            model.message = '';
+            event.preventDefault();
+            const person = {
+                firstName: document.getElementById('firstName').value.trim(),
+                lastName: document.getElementById('lastName').value.trim()
+            };
+            try {
+                await addPerson(person);
+                await refreshPeople(); // Hent serverens versjon av lista
+            } catch (error) { 
+                model.message = error.message;
+                updateView();
+            }
+        }
+
+        async function removePerson(id) { 
+            model.message = '';
+            try {
+                await deletePerson(id);
+                await refreshPeople();
+            } catch (error) { 
+                model.message = error.message;
+                await refreshPeople();
+            }
+        }
+
+        async function refreshPeople() {
+            const response = await fetch('/personer'); // GET
+            model.people = await response.json();
+            updateView();
+        }
+
+        refreshPeople();
+    </script>
+</body>
+</html>

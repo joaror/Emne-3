@@ -1,0 +1,9 @@
+@LibraryApi_HostAddress = http://localhost:5172
+
+GET {{LibraryApi_HostAddress}}/boker
+Accept: application/json
+
+###
+POST {{LibraryApi_HostAddress}}/boker/1/utlan
+# Accept: application/json
+
