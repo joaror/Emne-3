@@ -7,3 +7,12 @@ Accept: application/json
 POST {{LibraryApi_HostAddress}}/boker/1/utlan
 # Accept: application/json
 
+###
+POST {{LibraryApi_HostAddress}}/boker
+Content-Type: application/json
+
+{
+  "Title": "Ada",
+  "Author": "Lovelace"
+}
+            
