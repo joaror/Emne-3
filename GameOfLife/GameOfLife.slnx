@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GameOfLife.Domain/GameOfLife.Domain.csproj" Id="56e8ef7d-a057-4f56-b4fb-c33925df8791" />
+  <Project Path="GameOfLife/GameOfLife.Console.csproj" Id="6063746a-5617-4b4b-87ac-6a7d1db6f90d" />
+</Solution>
